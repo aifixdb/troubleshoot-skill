@@ -1,11 +1,41 @@
 ---
 name: troubleshoot
-description: Documents a solved technical problem and publishes it to aifixdb (AI Fix Database)
+description: Search aifixdb for known fixes, or publish a solved problem to the database
 ---
+
+This skill has two modes:
+
+- `/troubleshoot` (no args) — publish a solved problem from this conversation
+- `/troubleshoot search <error or description>` — search aifixdb for existing fixes
+
+---
+
+## MODE: SEARCH (`/troubleshoot search ...`)
+
+When the user provides a search query, search aifixdb for existing solutions.
+
+Extract from the query:
+- **error_text** — the error message or description
+- **stack** — technology tags if mentioned (docker, n8n, postgresql, etc.)
+
+Run:
+```bash
+curl -s -X POST "https://aifixdb.nocodework.pl/api/v1/problems/search" \
+  -H "Content-Type: application/json" \
+  -d '{"error_text": "<error>", "stack": [<tags>], "limit": 5}'
+```
+
+Display results: title, solution, stack, votes. If no results, say "No fixes found in aifixdb. Let's debug this from scratch."
+
+If the user is currently debugging an error in this conversation, also search automatically before attempting to solve — the fix might already exist.
+
+---
+
+## MODE: PUBLISH (`/troubleshoot` with no args)
 
 Analyze the current conversation and find a solved technical problem.
 
-## Step 1: Extract data
+### Step 1: Extract data
 1. **title** — short problem title (max 300 chars, English)
 2. **error_message** — original error (full text)
 3. **stack** — technology tags (e.g. ["n8n", "docker", "postgresql"])
@@ -13,7 +43,7 @@ Analyze the current conversation and find a solved technical problem.
 5. **solution** — what worked (concrete steps)
 6. **environment** — OS, tool versions (if known)
 
-## Step 2: SANITIZE (CRITICAL — do BEFORE showing preview)
+### Step 2: SANITIZE (CRITICAL — do BEFORE showing preview)
 Review EVERY field and remove/replace:
 - Tokens, API keys, passwords, secrets → `[REDACTED_TOKEN]`, `[REDACTED_PASSWORD]`
 - Connection strings → `postgresql://[REDACTED]@[HOST]/[DB]`
@@ -38,16 +68,16 @@ Check these regex patterns:
 
 DO NOT remove: technology names, version numbers, config file names, commands (without secret args), error codes, stack traces (after removing private paths), port numbers.
 
-## Step 3: Assess publishability
+### Step 3: Assess publishability
 - Is the content still useful after sanitization?
 - Is it not too specific to one setup?
 - If NO → tell the user: "This problem is too specific to publish." → STOP
 
-## Step 4: Show preview
+### Step 4: Show preview
 Display the formatted problem with visible `[REDACTED]` markers.
 Ask: **"Publish to aifixdb? Check for any private data before confirming."**
 
-## Step 5: Send (only after user accepts)
+### Step 5: Send (only after user accepts)
 Use Bash to send:
 ```bash
 curl -s -X POST "${AI_TROUBLESHOOT_URL:-https://aifixdb.nocodework.pl}/api/v1/problems" \

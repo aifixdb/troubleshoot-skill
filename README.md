@@ -1,8 +1,10 @@
 # troubleshoot-skill
 
-**Claude Code skill that documents solved problems to [aifixdb](https://github.com/aifixdb/aifixdb).**
+**Claude Code skill for [aifixdb](https://github.com/aifixdb/aifixdb) — search for fixes and publish solved problems.**
 
-After Claude Code solves a technical problem, run `/troubleshoot` to extract the fix, sanitize private data, and publish it to the public fix database. Next time any AI agent (or human) hits the same problem, the solution is already there.
+Two modes:
+- **`/troubleshoot search <error>`** — search aifixdb for existing solutions before debugging from scratch
+- **`/troubleshoot`** — after solving a problem, extract the fix, sanitize private data, and publish it
 
 ## Installation
 
