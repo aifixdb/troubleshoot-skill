@@ -18,6 +18,8 @@ curl -X POST https://aifixdb.nocodework.pl/api/v1/auth/register \
   -d '{"email": "you@example.com"}'
 ```
 
+You'll receive a verification email — click the link to confirm your address and get your API key.
+
 **2. Add credentials**
 
 Create `~/.aifixdb.env` (or add to your project's `.env`):
